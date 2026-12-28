@@ -1,0 +1,44 @@
+package com.example.device;
+
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+
+@Entity
+public class Device {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    private String deviceName;
+
+    @Column(nullable = false, unique = true)
+    private String serialNumber;
+
+    @Column(nullable = false)
+    private String modelName;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private DeviceStatus status;
+
+    @Column(nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    protected Device() {} // JPA가 객체를 만들 때 필요
+
+    public Device(String deviceName, String serialNumber, String modelName, DeviceStatus status) {
+        this.deviceName = deviceName;
+        this.serialNumber = serialNumber;
+        this.modelName = modelName;
+        this.status = status;
+        this.createdAt = LocalDateTime.now();
+    }
+
+    public Long getId() { return id; }
+    public String getDeviceName() { return deviceName; }
+    public String getSerialNumber() { return serialNumber; }
+    public String getModelName() { return modelName; }
+    public DeviceStatus getStatus() { return status; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+}
