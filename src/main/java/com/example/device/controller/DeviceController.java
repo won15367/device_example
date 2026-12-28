@@ -1,9 +1,13 @@
-package com.example.device;
+package com.example.device.controller;
 
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+
+import com.example.device.dto.DeviceRequest;
+import com.example.device.entity.Device;
+import com.example.device.service.DeviceService;
 
 @RestController
 @RequestMapping("/api/devices")

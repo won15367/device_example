@@ -1,8 +1,14 @@
-package com.example.device;
+package com.example.device.service;
 
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.example.device.dto.DeviceRequest;
+import com.example.device.entity.Device;
+import com.example.device.exception.DeviceNotFoundException;
+import com.example.device.exception.DuplicateSerialException;
+import com.example.device.repository.DeviceRepository;
 
 @Service
 @Transactional(readOnly = true)

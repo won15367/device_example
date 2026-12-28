@@ -1,4 +1,4 @@
-package com.example.device;
+package com.example.device.exception;
 
 public class DuplicateSerialException extends RuntimeException {
     public DuplicateSerialException(String serialNumber) {

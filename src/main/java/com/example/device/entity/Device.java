@@ -1,4 +1,4 @@
-package com.example.device;
+package com.example.device.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;

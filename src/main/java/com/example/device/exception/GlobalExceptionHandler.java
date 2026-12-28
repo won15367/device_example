@@ -1,4 +1,4 @@
-package com.example.device;
+package com.example.device.exception;
 
 import java.util.Map;
 import org.springframework.dao.DataIntegrityViolationException;

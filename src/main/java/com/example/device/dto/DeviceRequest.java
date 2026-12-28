@@ -1,4 +1,6 @@
-package com.example.device;
+package com.example.device.dto;
+
+import com.example.device.entity.DeviceStatus;
 
 import jakarta.validation.constraints.*;
 
