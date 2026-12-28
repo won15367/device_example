@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>기기 정보 관리</title>
+  <style>
+    body { max-width: 800px; margin: 40px auto; font-family: sans-serif; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    th, td { border: 1px solid #ccc; padding: 8px; }
+    #message { color: #c00; min-height: 24px; }
+  </style>
+</head>
+<body>
+  <h1>기기 정보 관리</h1>
+  <form id="form">
+    <input name="deviceName" placeholder="기기명">
+    <input name="serialNumber" placeholder="시리얼 번호">
+    <input name="modelName" placeholder="모델명">
+    <select name="status">
+      <option value="ACTIVE">사용 중</option>
+      <option value="INACTIVE">미사용</option>
+      <option value="REPAIR">수리 중</option>
+    </select>
+    <button>등록</button>
+  </form>
+  <p id="message"></p>
+  <table>
+    <thead><tr><th>ID</th><th>기기명</th><th>시리얼 번호</th><th>관리</th></tr></thead>
+    <tbody id="list"></tbody>
+  </table>
+  <h2>상세 정보</h2>
+  <pre id="detail">목록에서 상세 버튼을 눌러 주세요.</pre>
+
+  <script>
+    const API = '/api/devices';
+    const $ = id => document.getElementById(id);
+
+    async function request(url, options) {
+      const res = await fetch(url, options);
+      if (res.status === 204) return null;
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.message || '요청에 실패했습니다.');
+      return body;
+    }
+
+    // 작업을 실행하고, 실패하면 서버의 오류 메시지를 표시
+    async function run(action) {
+      $('message').textContent = '';
+      try { await action(); } catch (e) { $('message').textContent = e.message; }
+    }
+
+    function button(text, action) {
+      const b = document.createElement('button');
+      b.textContent = text;
+      b.onclick = () => run(action);
+      return b;
+    }
+
+    async function loadList() {
+      const devices = await request(API);
+      $('list').replaceChildren();
+      for (const d of devices) {
+        const row = $('list').insertRow();
+        [d.id, d.deviceName, d.serialNumber].forEach(v => row.insertCell().textContent = v);
+        row.insertCell().append(
+          button('상세', () => showDetail(d.id)),
+          button('삭제', () => removeDevice(d.id)));
+      }
+    }
+
+    async function showDetail(id) {
+      const d = await request(`${API}/${id}`);
+      $('detail').textContent =
+        `ID: ${d.id}\n기기명: ${d.deviceName}\n시리얼 번호: ${d.serialNumber}\n` +
+        `모델명: ${d.modelName}\n상태: ${d.status}\n등록일: ${d.createdAt}`;
+    }
+
+    async function removeDevice(id) {
+      if (!confirm('삭제하시겠습니까?')) return;
+      await request(`${API}/${id}`, { method: 'DELETE' });
+      $('detail').textContent = '목록에서 상세 버튼을 눌러 주세요.';
+      await loadList();
+    }
+
+    $('form').onsubmit = e => {
+      e.preventDefault();
+      const form = e.target;
+      run(async () => {
+        await request(API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.fromEntries(new FormData(form)))
+        });
+        form.reset();
+        await loadList();
+      });
+    };
+
+    run(loadList);
+  </script>
+</body>
+</html>
