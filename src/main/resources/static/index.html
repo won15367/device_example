@@ -23,6 +23,14 @@
     </select>
     <button>등록</button>
   </form>
+
+  <h2>ID로 조회·삭제</h2>
+  <form id="searchForm">
+    <input id="searchId" type="number" min="1" placeholder="기기 ID" required>
+    <button>조회</button>
+    <button type="button" id="searchDelete">삭제</button>
+  </form>
+
   <p id="message"></p>
   <table>
     <thead><tr><th>ID</th><th>기기명</th><th>시리얼 번호</th><th>관리</th></tr></thead>
@@ -112,6 +120,17 @@
         form.reset();
         await loadList();
       });
+    };
+
+    $('searchForm').onsubmit = e => {
+      e.preventDefault();
+      $('detail').textContent = '조회된 기기가 없습니다.';
+      run(() => showDetail($('searchId').value));
+    };
+
+    $('searchDelete').onclick = () => {
+      if (!$('searchForm').reportValidity()) return;
+      run(() => removeDevice($('searchId').value));
     };
 
     run(loadList);
