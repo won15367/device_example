@@ -1,6 +1,9 @@
 package com.example.device.service;
 
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -9,6 +12,7 @@ import com.example.device.entity.Device;
 import com.example.device.exception.DeviceNotFoundException;
 import com.example.device.exception.DuplicateSerialException;
 import com.example.device.repository.DeviceRepository;
+
 
 @Service
 @Transactional(readOnly = true)
@@ -29,8 +33,9 @@ public class DeviceService {
             request.deviceName().trim(), serial, request.modelName().trim(), request.status()));
     }
 
-    public List<Device> findAll() {
-        return repository.findAll();
+    public Page<Device> findAll(int page) {
+        return repository.findAll(
+            PageRequest.of(Math.max(page, 0), 10, Sort.by(Sort.Direction.DESC, "id")));
     }
 
     public Device findById(Long id) {
@@ -42,3 +47,4 @@ public class DeviceService {
         repository.delete(findById(id));
     }
 }
+

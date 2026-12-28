@@ -1,13 +1,15 @@
 package com.example.device.controller;
 
 import jakarta.validation.Valid;
-import java.util.List;
+
+import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import com.example.device.dto.DeviceRequest;
 import com.example.device.entity.Device;
 import com.example.device.service.DeviceService;
+
 
 @RestController
 @RequestMapping("/api/devices")
@@ -25,8 +27,8 @@ public class DeviceController {
     }
 
     @GetMapping
-    public List<Device> findAll() {
-        return service.findAll();
+    public PagedModel<Device> findAll(@RequestParam(name = "page", defaultValue = "0") int page) {
+        return new PagedModel<>(service.findAll(page));
     }
 
     @GetMapping("/{id}")
@@ -40,3 +42,4 @@ public class DeviceController {
         service.delete(id);
     }
 }
+

@@ -28,6 +28,11 @@
     <thead><tr><th>ID</th><th>기기명</th><th>시리얼 번호</th><th>관리</th></tr></thead>
     <tbody id="list"></tbody>
   </table>
+  <p>
+  <button id="prev">이전</button>
+  <span id="pageInfo"></span>
+  <button id="next">다음</button>
+  </p>
   <h2>상세 정보</h2>
   <pre id="detail">목록에서 상세 버튼을 눌러 주세요.</pre>
 
@@ -56,17 +61,30 @@
       return b;
     }
 
-    async function loadList() {
-      const devices = await request(API);
+    let currentPage = 0;
+
+    async function loadList(page = currentPage) {
+      const { content, page: info } = await request(`${API}?page=${page}`);
+      // 마지막 페이지의 마지막 기기를 삭제했으면 앞 페이지로 이동
+      if (content.length === 0 && page > 0) return loadList(page - 1);
+
+      currentPage = page;
       $('list').replaceChildren();
-      for (const d of devices) {
+      for (const d of content) {
         const row = $('list').insertRow();
         [d.id, d.deviceName, d.serialNumber].forEach(v => row.insertCell().textContent = v);
         row.insertCell().append(
           button('상세', () => showDetail(d.id)),
           button('삭제', () => removeDevice(d.id)));
       }
+      $('pageInfo').textContent =
+        `${page + 1} / ${Math.max(info.totalPages, 1)} (총 ${info.totalElements}개)`;
+      $('prev').disabled = page === 0;
+      $('next').disabled = page + 1 >= info.totalPages;
     }
+
+    $('prev').onclick = () => run(() => loadList(currentPage - 1));
+    $('next').onclick = () => run(() => loadList(currentPage + 1));
 
     async function showDetail(id) {
       const d = await request(`${API}/${id}`);
@@ -100,3 +118,4 @@
   </script>
 </body>
 </html>
+
