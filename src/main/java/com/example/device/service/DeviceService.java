@@ -9,14 +9,19 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.example.device.dto.DeviceRequest;
 import com.example.device.entity.Device;
+import com.example.device.entity.DeviceStatus;
 import com.example.device.exception.DeviceNotFoundException;
 import com.example.device.exception.DuplicateSerialException;
 import com.example.device.repository.DeviceRepository;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 
 @Service
 @Transactional(readOnly = true)
 public class DeviceService {
+    private static final Logger log = LoggerFactory.getLogger(DeviceService.class);
     private final DeviceRepository repository;
 
     public DeviceService(DeviceRepository repository) {
@@ -33,8 +38,8 @@ public class DeviceService {
             request.deviceName().trim(), serial, request.modelName().trim(), request.status()));
     }
 
-    public Page<Device> findAll(int page) {
-        return repository.findAll(
+    public Page<Device> search(String keyword, DeviceStatus status, int page) {
+        return repository.search(keyword.trim(), status,
             PageRequest.of(Math.max(page, 0), 10, Sort.by(Sort.Direction.DESC, "id")));
     }
 
@@ -43,7 +48,25 @@ public class DeviceService {
     }
 
     @Transactional
+    public Device update(Long id, DeviceRequest request) {
+        Device device = findById(id);
+        String serial = request.serialNumber().trim();
+
+        // 시리얼넘버 중복여부 확인 
+        if (repository.existsBySerialNumberAndIdNot(serial, id)) {
+            throw new DuplicateSerialException(serial);
+        }
+
+        log.info("기기 수정: id={}, serial={} -> {}, status={} -> {}", id,
+        device.getSerialNumber(), serial, device.getStatus(), request.status());
+
+        device.update(request.deviceName().trim(), serial, request.modelName().trim(), request.status());
+        return device;
+    }
+
+    @Transactional
     public void delete(Long id) {
+        log.info("기기 삭제 요청: id={}", id);
         repository.delete(findById(id));
     }
 }

@@ -35,6 +35,13 @@ public class Device {
         this.createdAt = LocalDateTime.now();
     }
 
+    public void update(String deviceName, String serialNumber, String modelName, DeviceStatus status) {
+        this.deviceName = deviceName;
+        this.serialNumber = serialNumber;
+        this.modelName = modelName;
+        this.status = status;
+    }
+
     public Long getId() { return id; }
     public String getDeviceName() { return deviceName; }
     public String getSerialNumber() { return serialNumber; }

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>기기 상세·수정</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav><a href="index.html">기기 목록</a><a href="create.html">기기 등록</a></nav>
+  <h1>기기 상세·수정</h1>
+
+  <p id="message"></p>
+  <form id="form" class="fields" hidden>
+    <p>ID: <span id="deviceId"></span> / 등록일: <span id="createdAt"></span></p>
+    <label>기기명 <input name="deviceName"></label>
+    <label>시리얼 번호 <input name="serialNumber"></label>
+    <label>모델명 <input name="modelName"></label>
+    <label>상태 <select name="status"></select></label>
+    <button>저장</button>
+    <button type="button" id="delete">삭제</button>
+  </form>
+
+  <script src="common.js"></script>
+  <script>
+    const form = $('form');
+    addStatusOptions(form.elements.status);
+
+    // detail.html?id=258 에서 258을 읽음
+    const id = new URLSearchParams(location.search).get('id');
+    const url = `${API}/${encodeURIComponent(id)}`;
+
+    function show(device) {
+      $('deviceId').textContent = device.id;
+      $('createdAt').textContent = device.createdAt;
+      for (const name of ['deviceName', 'serialNumber', 'modelName', 'status']) {
+        form.elements[name].value = device[name];
+      }
+      form.hidden = false; // 조회에 성공했을 때만 폼을 표시
+    }
+
+    form.onsubmit = e => {
+      e.preventDefault();
+      run(async () => {
+        show(await send(url, 'PUT', formData(form)));
+        showMessage('저장했습니다.');
+      });
+    };
+
+    $('delete').onclick = () => run(async () => {
+      if (!confirm('삭제하시겠습니까?')) return;
+      await request(url, { method: 'DELETE' });
+      location.href = 'index.html';
+    });
+
+    run(async () => show(await request(url)));
+  </script>
+</body>
+</html>
