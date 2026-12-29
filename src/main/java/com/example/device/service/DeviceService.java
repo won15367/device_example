@@ -14,10 +14,14 @@ import com.example.device.exception.DeviceNotFoundException;
 import com.example.device.exception.DuplicateSerialException;
 import com.example.device.repository.DeviceRepository;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 
 @Service
 @Transactional(readOnly = true)
 public class DeviceService {
+    private static final Logger log = LoggerFactory.getLogger(DeviceService.class);
     private final DeviceRepository repository;
 
     public DeviceService(DeviceRepository repository) {
@@ -53,12 +57,16 @@ public class DeviceService {
             throw new DuplicateSerialException(serial);
         }
 
+        log.info("기기 수정: id={}, serial={} -> {}, status={} -> {}", id,
+        device.getSerialNumber(), serial, device.getStatus(), request.status());
+
         device.update(request.deviceName().trim(), serial, request.modelName().trim(), request.status());
         return device;
     }
 
     @Transactional
     public void delete(Long id) {
+        log.info("기기 삭제 요청: id={}", id);
         repository.delete(findById(id));
     }
 }

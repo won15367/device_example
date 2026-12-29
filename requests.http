@@ -80,3 +80,19 @@ GET http://localhost:8080/api/devices?keyword=SN-B&status=REPAIR
 ### 결과 없음 (기기 A가 ACTIVE인 경우)
 GET http://localhost:8080/api/devices?keyword=SN-A01&status=REPAIR
 
+#####
+### 상황 2: 없는 기기 상세 조회
+GET http://localhost:8080/api/devices/9999
+
+### 상황 3-1: 필수값 누락 (모델명 없음)
+POST http://localhost:8080/api/devices
+Content-Type: application/json
+
+{"deviceName":"테스트","serialNumber":"SN-T01","status":"ACTIVE"}
+
+### 상황 3-2: 숫자가 아닌 ID
+GET http://localhost:8080/api/devices/abc
+
+### 상황 3-3: 검색에 잘못된 상태값
+GET http://localhost:8080/api/devices?status=BROKEN
+
