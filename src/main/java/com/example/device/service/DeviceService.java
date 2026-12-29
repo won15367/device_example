@@ -46,6 +46,12 @@ public class DeviceService {
     public Device update(Long id, DeviceRequest request) {
         Device device = findById(id);
         String serial = request.serialNumber().trim();
+
+        // 시리얼넘버 중복여부 확인 
+        if (repository.existsBySerialNumberAndIdNot(serial, id)) {
+            throw new DuplicateSerialException(serial);
+        }
+
         device.update(request.deviceName().trim(), serial, request.modelName().trim(), request.status());
         return device;
     }
