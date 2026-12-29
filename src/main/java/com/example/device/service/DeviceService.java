@@ -43,6 +43,14 @@ public class DeviceService {
     }
 
     @Transactional
+    public Device update(Long id, DeviceRequest request) {
+        Device device = findById(id);
+        String serial = request.serialNumber().trim();
+        device.update(request.deviceName().trim(), serial, request.modelName().trim(), request.status());
+        return device;
+    }
+
+    @Transactional
     public void delete(Long id) {
         repository.delete(findById(id));
     }

@@ -31,3 +31,36 @@ Content-Type: application/json
 ### 없는 기기 삭제
 DELETE http://localhost:8080/api/devices/999
 
+
+### 수정 테스트용 기기 A
+POST http://localhost:8080/api/devices
+Content-Type: application/json
+
+{"deviceName":"기기A","serialNumber":"SN-A01","modelName":"M-100","status":"ACTIVE"}
+
+### 수정 테스트용 기기 B
+POST http://localhost:8080/api/devices
+Content-Type: application/json
+
+{"deviceName":"기기B","serialNumber":"SN-B01","modelName":"M-100","status":"ACTIVE"}
+
+### 정상 수정 (2를 기기 B의 id로 변경)
+PUT http://localhost:8080/api/devices/258
+Content-Type: application/json
+
+{"deviceName":"기기B 수정","serialNumber":"SN-B01","modelName":"M-200","status":"REPAIR"}
+
+### 시리얼 중복 수정 (2를 기기 B의 id로 변경)
+PUT http://localhost:8080/api/devices/258
+Content-Type: application/json
+
+{"deviceName":"기기B 수정","serialNumber":"SN-A01","modelName":"M-200","status":"REPAIR"}
+
+### 없는 기기 수정
+PUT http://localhost:8080/api/devices/9999
+Content-Type: application/json
+
+{"deviceName":"없음","serialNumber":"SN-Z99","modelName":"M-100","status":"ACTIVE"}
+
+
+

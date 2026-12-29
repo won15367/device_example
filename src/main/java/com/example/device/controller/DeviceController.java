@@ -36,6 +36,11 @@ public class DeviceController {
         return service.findById(id);
     }
 
+    @PutMapping("/{id}")
+    public Device update(@PathVariable("id") Long id, @Valid @RequestBody DeviceRequest request) {
+        return service.update(id, request);
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable("id") Long id) {
