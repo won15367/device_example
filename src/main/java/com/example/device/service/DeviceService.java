@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.example.device.dto.DeviceRequest;
 import com.example.device.entity.Device;
+import com.example.device.entity.DeviceStatus;
 import com.example.device.exception.DeviceNotFoundException;
 import com.example.device.exception.DuplicateSerialException;
 import com.example.device.repository.DeviceRepository;
@@ -33,8 +34,8 @@ public class DeviceService {
             request.deviceName().trim(), serial, request.modelName().trim(), request.status()));
     }
 
-    public Page<Device> findAll(int page) {
-        return repository.findAll(
+    public Page<Device> search(String keyword, DeviceStatus status, int page) {
+        return repository.search(keyword.trim(), status,
             PageRequest.of(Math.max(page, 0), 10, Sort.by(Sort.Direction.DESC, "id")));
     }
 
