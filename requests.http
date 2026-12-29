@@ -48,7 +48,7 @@ Content-Type: application/json
 PUT http://localhost:8080/api/devices/258
 Content-Type: application/json
 
-{"deviceName":"기기B 수정","serialNumber":"SN-B01","modelName":"M-200","status":"REPAIR"}
+{"deviceName":"기기B 수정","serialNumber":"SN-B01","modelName":"M-300","status":"REPAIR"}
 
 ### 시리얼 중복 수정 (2를 기기 B의 id로 변경)
 PUT http://localhost:8080/api/devices/258
