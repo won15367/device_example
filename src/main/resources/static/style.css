@@ -1,0 +1,9 @@
+body { max-width: 800px; margin: 40px auto; font-family: sans-serif; }
+nav { display: flex; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid #ccc; }
+form { margin: 16px 0; }
+table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+th, td { border: 1px solid #ccc; padding: 8px; }
+.fields label { display: block; margin-bottom: 12px; }
+.fields input, .fields select { display: block; width: 300px; margin-top: 4px; padding: 6px; box-sizing: border-box; }
+#message { min-height: 24px; color: #080; }
+#message.error { color: #c00; }

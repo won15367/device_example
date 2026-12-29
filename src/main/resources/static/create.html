@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>기기 등록</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav><a href="index.html">기기 목록</a><a href="create.html">기기 등록</a></nav>
+  <h1>기기 등록</h1>
+
+  <p id="message"></p>
+  <form id="form" class="fields">
+    <label>기기명 <input name="deviceName"></label>
+    <label>시리얼 번호 <input name="serialNumber"></label>
+    <label>모델명 <input name="modelName"></label>
+    <label>상태 <select name="status"></select></label>
+    <button>등록</button>
+  </form>
+
+  <script src="common.js"></script>
+  <script>
+    const form = $('form');
+    addStatusOptions(form.elements.status);
+
+    form.onsubmit = e => {
+      e.preventDefault();
+      run(async () => {
+        await send(API, 'POST', formData(form));
+        location.href = 'index.html'; // 등록에 성공하면 목록으로 이동
+      });
+    };
+  </script>
+</body>
+</html>
