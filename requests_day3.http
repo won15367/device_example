@@ -1,0 +1,44 @@
+### 1. 기기 A 등록
+# @name createA
+POST http://localhost:8080/api/devices
+Content-Type: application/json
+
+{"deviceName":"A","serialNumber":"SN-D3-A","modelName":"M-1","status":"ACTIVE"}
+
+### 2. 기기 B 등록
+# @name createB
+POST http://localhost:8080/api/devices
+Content-Type: application/json
+
+{"deviceName":"B","serialNumber":"SN-D3-B","modelName":"M-1","status":"ACTIVE"}
+
+### 3. A의 시리얼 번호를 유지하고 이름만 수정
+PUT http://localhost:8080/api/devices/{{createA.response.body.$.id}}
+Content-Type: application/json
+
+{"deviceName":"A-수정","serialNumber":"SN-D3-A","modelName":"M-1","status":"ACTIVE"}
+
+### 4. A를 B의 시리얼 번호로 수정
+PUT http://localhost:8080/api/devices/{{createA.response.body.$.id}}
+Content-Type: application/json
+
+{"deviceName":"A-B시리얼","serialNumber":"SN-D3-B","modelName":"M-1","status":"ACTIVE"}
+
+### 5. 없는 상태값
+PUT http://localhost:8080/api/devices/{{createA.response.body.$.id}}
+Content-Type: application/json
+
+{"deviceName":"A-없는상태값","serialNumber":"SN-D3-A","modelName":"M-1","status":"BROKEN"}
+
+### 6. 숫자 상태값
+PUT http://localhost:8080/api/devices/{{createA.response.body.$.id}}
+Content-Type: application/json
+
+{"deviceName":"A-숫자상태값","serialNumber":"SN-D3-A","modelName":"M-1","status":1}
+
+### 7. 문자열로 된 숫자 상태값
+PUT http://localhost:8080/api/devices/{{createA.response.body.$.id}}
+Content-Type: application/json
+
+{"deviceName":"A","serialNumber":"SN-D3-A","modelName":"M-1","status":"1"}
+
