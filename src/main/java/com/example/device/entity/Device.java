@@ -47,6 +47,16 @@ public class Device {
         this.updatedAt = LocalDateTime.now();
     }
 
+    // 기준 시각 이후로 수정된 적이 없고, 아직 비활성이 아닌 기기인지
+    public boolean isUnusedSince(LocalDateTime cutoff) {
+        return status != DeviceStatus.INACTIVE && updatedAt != null && !updatedAt.isAfter(cutoff);
+    }
+
+    public void deactivate() {
+        this.status = DeviceStatus.INACTIVE;
+        this.updatedAt = LocalDateTime.now();
+    }
+
     public Long getId() { return id; }
     public String getDeviceName() { return deviceName; }
     public String getSerialNumber() { return serialNumber; }
