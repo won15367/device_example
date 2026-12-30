@@ -61,5 +61,13 @@ public class GlobalExceptionHandler {
         log.warn("DB 제약 조건 위반: {}", e.getMostSpecificCause().getMessage());
         return Map.of("message", "데이터 제약 조건에 위배됩니다. 시리얼 번호 중복을 확인해 주세요.");
     }
+
+    // 예상하지 못한 오류: 원인은 로그에만 남기고 사용자에게는 노출하지 않음
+    @ExceptionHandler(RuntimeException.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public Map<String, String> handleUnexpected(RuntimeException e) {
+        log.error("예상하지 못한 서버 오류", e);
+        return Map.of("message", "서버 오류가 발생했습니다.");
+    }
 }
 
