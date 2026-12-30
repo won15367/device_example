@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
@@ -109,6 +110,7 @@ class DeviceApiTest {
         assertEquals("수정", saved.getDeviceName());
         assertEquals("SN-NEW", saved.getSerialNumber());
         assertEquals(DeviceStatus.INACTIVE, saved.getStatus());
+        assertTrue(saved.getUpdatedAt().isAfter(deviceA.getUpdatedAt()));
     }
 
     @Test

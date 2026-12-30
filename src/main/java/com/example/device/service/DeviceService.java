@@ -14,6 +14,9 @@ import com.example.device.exception.DeviceNotFoundException;
 import com.example.device.exception.DuplicateSerialException;
 import com.example.device.repository.DeviceRepository;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -68,6 +71,20 @@ public class DeviceService {
     public void delete(Long id) {
         log.info("기기 삭제 요청: id={}", id);
         repository.delete(findById(id));
+    }
+
+    // 기준 시각 이후로 수정된 적이 없고, 비활성 상태가 아닌 기기의 ID들의 리스트
+    public List<Long> findUnusedIds(LocalDateTime cutoff) {
+        return repository.findUnusedIds(DeviceStatus.INACTIVE, cutoff);
+    }
+
+    // 조회한 뒤 사용자가 수정했을 수 있으므로, 바꾸기 직전에 조건을 다시 확인
+    @Transactional
+    public boolean deactivateIfUnused(Long id, LocalDateTime cutoff) {
+        Device device = findById(id);
+        if (!device.isUnusedSince(cutoff)) return false;
+        device.deactivate();
+        return true;
     }
 }
 
