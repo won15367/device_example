@@ -35,3 +35,10 @@ PUT http://localhost:8080/api/devices/{{createA.response.body.$.id}}
 Content-Type: application/json
 
 {"deviceName":"A-숫자상태값","serialNumber":"SN-D3-A","modelName":"M-1","status":1}
+
+### 7. 문자열로 된 숫자 상태값
+PUT http://localhost:8080/api/devices/{{createA.response.body.$.id}}
+Content-Type: application/json
+
+{"deviceName":"A","serialNumber":"SN-D3-A","modelName":"M-1","status":"1"}
+
