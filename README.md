@@ -31,6 +31,19 @@ cd device_example
 sh gradlew bootRun
 ```
 
+JAR 파일로 실행 (프로젝트 폴더에서 실행)
+
+```bash
+.\gradlew.bat clean bootJar
+java -jar build/libs/device-1.2.0.jar
+```
+
+스케줄러를 1분마다 실행하는 테스트 환경
+
+```bash
+.\gradlew.bat bootRun --args="--spring.profiles.active=dev"
+```
+
 | 화면 | 주소 |
 |---|---|
 | 기기 목록 | http://localhost:8080 |
@@ -52,6 +65,7 @@ H2 콘솔 접속 정보
 - 등록·수정 시 중복 시리얼 번호 방지
 - 존재하지 않는 기기 접근 시 오류 응답
 - API 요청 결과와 오류 원인 로그
+- 30일 이상 수정되지 않은 기기를 매일 오전 2시에 자동 비활성화
 - 목록, 등록, 상세·수정으로 나눈 웹 화면
 
 ## API 목록
@@ -106,10 +120,12 @@ src/main/java/com/example/device
 ├─ entity       DB 테이블과 연결되는 클래스
 ├─ exception    예외와 공통 오류 응답
 ├─ repository   DB 접근
+├─ scheduler    미사용 기기 자동 비활성화
 └─ service      중복 검사 등 업무 규칙
 
 src/main/resources
-├─ application.properties
+├─ application.properties        기본(운영) 설정
+├─ application-dev.properties    테스트 환경 설정
 └─ static
    ├─ index.html    목록, 검색, 상태 변경
    ├─ create.html   등록
@@ -117,7 +133,9 @@ src/main/resources
    ├─ common.js     공통 코드
    └─ style.css     공통 스타일
 
-docs/issue-report.md    운영 이슈 분석
+docs/issue-report.md    2일 차 운영 이슈 분석
+docs/day3-report.md     3일 차 장애 분석, 스케줄러, 배포
+requests_day3.http      3일 차 이슈 재현 요청
 postman/                Postman 테스트 모음
 ```
 
@@ -129,6 +147,7 @@ postman/                Postman 테스트 모음
 | `develop` | 완성된 기능을 모으는 통합 브랜치 |
 | `feature/*` | 기능 단위 개발. 완료하면 `develop`에 병합 |
 | `release/*` | 배포 전 최종 검증과 문서 정리. 완료하면 `main`과 `develop`에 병합 |
+| `hotfix/*` | 배포된 버전의 긴급 수정. `main`에서 만들고 `main`과 `develop`에 병합 |
 
 | feature 브랜치 | 작업 내용 |
 |---|---|
@@ -136,6 +155,8 @@ postman/                Postman 테스트 모음
 | `feature/device-search` | 검색과 상태 필터 API |
 | `feature/device-ui` | 페이지별 웹 화면 |
 | `feature/logging` | 로그, 잘못된 요청값 오류 응답 |
+| `feature/device-scheduler` | 수정일 컬럼, 미사용 기기 비활성화 스케줄러 |
+| `feature/operation-logging` | 주요 API 처리 결과와 서버 오류 로그 |
 
 병합할 때 `--no-ff`를 사용해 어떤 커밋이 어느 기능의 작업인지 이력에 남겼습니다.
 
@@ -147,10 +168,11 @@ postman/                Postman 테스트 모음
 | DBeaver | SQL로 기기를 조회하고 수정 API 호출 후 DB 변경 확인 |
 | VS Code 디버거 | 중단점에서 변수값과 예외 처리 흐름 확인 |
 | 로그 | 요청 주소, 상태 코드, 처리 시간과 오류 원인 확인 |
+| JUnit | 이슈 수정, 롤백, 스케줄러 예외 상황을 자동으로 확인 |
 
 H2 파일 DB는 한 번에 한 프로그램만 열 수 있습니다. DBeaver로 연결할 때는 앱을 종료하고, 앱을 실행할 때는 DBeaver 연결을 해제합니다.
 
-운영 이슈 분석은 [docs/issue-report.md](docs/issue-report.md)에 정리했습니다.
+운영 이슈 분석은 [2일 차 문서](docs/issue-report.md)와 [3일 차 문서](docs/day3-report.md)에 정리했습니다.
 
 ## 개발 과정에서 발생한 문제와 해결 방법
 
@@ -187,6 +209,6 @@ H2 파일 DB는 한 번에 한 프로그램만 열 수 있습니다. DBeaver로 
 ## AI 도구 활용
 
 - **사용 도구:** Claude
-- **활용 내용:** 구현 순서 안내, 백엔드와 웹 화면 코드 작성, Postman 테스트 모음 작성, 오류 원인 분석 보조, 문서 초안 작성
-- **직접 수행한 내용:** 프로젝트 생성과 설정, 코드 적용, 오류 재현과 로그 확인, VS Code 디버깅, Postman·DBeaver 실행과 결과 확인, 패키지 구조·페이징·화면 분리 제안, Git Flow에 따른 브랜치 관리
+- **활용 내용:** 구현 순서 안내, 백엔드와 웹 화면 코드 작성, Postman 테스트 모음과 JUnit 테스트 작성, 오류 원인 분석 보조, 문서 초안 작성
+- **직접 수행한 내용:** 프로젝트 생성과 설정, 코드 적용, 오류 재현과 로그 확인, VS Code 디버깅, Postman·DBeaver 실행과 결과 확인, 패키지 구조·페이징·화면 분리 제안, Git Flow에 따른 브랜치 관리, 스케줄러 실행과 DB 변경 확인, JAR 실행과 포트 충돌 해결
 
