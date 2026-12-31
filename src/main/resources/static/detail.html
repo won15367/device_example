@@ -11,7 +11,7 @@
 
   <p id="message"></p>
   <form id="form" class="fields" hidden>
-    <p>ID: <span id="deviceId"></span> / 등록일: <span id="createdAt"></span></p>
+    <p>ID: <span id="deviceId"></span> / 등록일: <span id="createdAt"></span> / 수정일: <span id="updatedAt"></span></p>
     <label>기기명 <input name="deviceName"></label>
     <label>시리얼 번호 <input name="serialNumber"></label>
     <label>모델명 <input name="modelName"></label>
@@ -32,6 +32,7 @@
     function show(device) {
       $('deviceId').textContent = device.id;
       $('createdAt').textContent = device.createdAt;
+      $('updatedAt').textContent = device.updatedAt ?? '-';
       for (const name of ['deviceName', 'serialNumber', 'modelName', 'status']) {
         form.elements[name].value = device[name];
       }
